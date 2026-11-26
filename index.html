@@ -26,6 +26,10 @@ body{background:var(--bg);color:var(--tx);font-family:var(--serif);display:flex;
 #pad button{height:58px;font:400 28px var(--serif);background:var(--key);color:var(--tx);border:0;border-radius:14px}
 #pad button:active{background:var(--ac);color:var(--acx)}
 #pad .fn{font-size:17px;color:var(--mut)}
+#msg .w{opacity:0;display:inline;animation:wIn .6s ease forwards}
+@keyframes wIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#msg.skip .w{animation:none;opacity:1}
+@media (prefers-reduced-motion:reduce){#msg .w{animation:none;opacity:1}}
 </style></head><body>
 <div id="top"><div id="num" class="empty">Tapez un numéro (0 à 999)</div></div>
 <div id="msg" class="hint">Le message correspondant s’affichera ici.</div>
@@ -38,7 +42,11 @@ const num=document.getElementById("num"),msg=document.getElementById("msg");
 function show(){
   if(s===""){num.textContent="Tapez un numéro (0 à 999)";num.className="empty";msg.className="hint";msg.textContent="Le message correspondant s’affichera ici.";return}
   num.textContent=String(parseInt(s,10));num.className="";
-  msg.className="";msg.textContent=M[parseInt(s,10)];msg.scrollTop=0;
+  msg.className="";msg.scrollTop=0;msg.textContent="";
+  const w=M[parseInt(s,10)].split(" "),d=Math.min(45,2800/w.length);
+  const f=document.createDocumentFragment();
+  w.forEach((t,i)=>{const e=document.createElement("span");e.className="w";e.textContent=t+" ";e.style.animationDelay=(i*d)+"ms";f.appendChild(e)});
+  msg.appendChild(f);
 }
 function press(k){
   if(k==="C"){s=""}
@@ -50,6 +58,7 @@ function step(d){
   let n=s===""?(d>0?-1:1):parseInt(s,10);
   n=(n+d+1000)%1000;s=String(n);show();
 }
+msg.onclick=()=>msg.classList.add("skip");
 const pad=document.getElementById("pad");
 ["1","2","3","4","5","6","7","8","9","C","0","⌫"].forEach(k=>{
   const b=document.createElement("button");b.textContent=k;
